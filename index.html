@@ -54,6 +54,18 @@
   .kt120 input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent); flex: 0 0 auto; }
   .kt120 small { display:block; font-weight: 500; color:#1d4ed8; margin-top: 3px; }
   .hidden { display: none !important; }
+  .sheet-toggle-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .sheet-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1.5px solid #bfdbfe; background: #eff6ff; color: #1e3a8a; border-radius: 14px;
+    padding: 13px 14px; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: .12s; }
+  .sheet-toggle:active { transform: scale(.99); }
+  .sheet-panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .sheet-panel img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; }
+  .sheet-original { display: block; text-align: right; margin: 8px 4px 2px; font-size: 12.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .discount-note { margin: 12px 0 0; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; border-radius: 12px;
+    padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
   .card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
   .badge-soft { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: #1d4ed8; }
   .badge-soft.select { background:#ede9fe; color: var(--select); }
@@ -92,6 +104,14 @@
   </header>
 
   <main>
+    <section class="sheet-toggle-wrap" aria-label="전체 시세표 이미지">
+      <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-controls="sheetPanel">📋 전체 시세표 이미지 보기</button>
+      <div class="sheet-panel hidden" id="sheetPanel">
+        <img id="sheetImage" src="price-sheet.png" alt="옆커폰 의정부금오점 전체 시세표 이미지" loading="lazy" decoding="async" width="1600" height="3240">
+        <a class="sheet-original" href="price-sheet.png" target="_blank" rel="noopener">이미지가 작게 보이면 원본 크기로 보기 ↗</a>
+      </div>
+    </section>
+
     <section class="card" aria-label="조건 선택">
       <div class="step-label">1. 통신사</div>
       <div class="seg c3" id="carrierSeg" role="group" aria-label="통신사 선택"></div>
@@ -150,6 +170,7 @@
         <div class="r-detail" id="afterDetail"></div>
       </div>
       <div class="total24" id="total24"></div>
+      <p class="discount-note" id="discountNotice">※ 해당 월 요금 계산에는 가족결합 할인, 복지할인 등 추가 할인은 반영되어 있지 않습니다.</p>
     </section>
 
     <section class="card notes" aria-label="안내">
@@ -157,6 +178,7 @@
       <ul>
         <li id="noteHeader"></li>
         <li>표시 금액은 <b>공시지원금 기준</b>이며 요금제·가입유형·재고·정책에 따라 변동될 수 있습니다. 최종 조건은 전화·카카오 상담으로 확인해 주세요.</li>
+        <li>※ 해당 월 요금 계산에는 가족결합 할인, 복지할인 등 추가 할인은 반영되어 있지 않습니다.</li>
         <li>선택약정 모델은 공통지원금 <b>0원</b>으로 표기하며, 요금할인 25%는 지원금에 합산하지 않고 통신요금에만 적용됩니다(요금제 정가 − 25% 할인 = 실 통신요금, 원 단위 반올림). 첫 6개월과 7개월 차 이후 요금 모두 같습니다.</li>
         <li>7개월 차 이후 요금제는 지원금 차액정산이 발생하지 않는 요금제 목록만 표시됩니다. 여기 있는 요금제보다 더 낮은 요금제로 변경하시면 지원금 차액정산(반환금)이 발생해 통신사에서 청구될 수 있습니다. 요금제를 바꾸면 월 납부액과 24개월 총 납부액이 바로 다시 계산됩니다.</li>
         <li>요금제 하향 시 차액정산금: 공시지원금·매장 지원금(선택약정 포함)은 요금제 유지 조건(6개월, 통신사 기준 183~186일)이 전산에 반영되며, 6개월 이후 하향 시에도 통신사 약관 기준에 따라 차액정산금이 부과될 수 있습니다.</li>
@@ -236,6 +258,18 @@
   });
   $("afterPlanSelect").addEventListener("change", function (e) {
     state.afterPlan = e.target.value; render();
+  });
+
+  // ---------- 전체 시세표 이미지 접기/펼치기 ----------
+  var sheetToggle = $("sheetToggle");
+  var sheetPanel = $("sheetPanel");
+  function setSheetOpen(open) {
+    if (open) sheetPanel.classList.remove("hidden"); else sheetPanel.classList.add("hidden");
+    sheetToggle.textContent = open ? "▲ 시세표 이미지 접기" : "📋 전체 시세표 이미지 보기";
+    sheetToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  sheetToggle.addEventListener("click", function () {
+    setSheetOpen(sheetPanel.classList.contains("hidden"));
   });
 
   function findModel(id) { return DATA.models.find(function (m) { return m.id === id; }); }
