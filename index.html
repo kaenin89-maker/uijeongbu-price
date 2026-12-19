@@ -98,6 +98,7 @@
   .cta-btn:active { transform: scale(.99); }
   .cta-btn.kakao { background: #FEE500; color: #191919; }
   .cta-btn.phone { background: var(--navy); color: #ffffff; }
+  .cta-phone-num { white-space: nowrap; }
   @media (max-width: 380px) { .cta-btn { font-size: 13.5px; padding: 10px 6px; } }
   .empty { font-size: 14px; color: var(--muted); padding: 8px 0; }
   @media (min-width: 600px) { header.top { border-radius: 0 0 22px 22px; padding: 26px 24px; } main { padding: 18px 16px 0; } .cta { padding: 18px 16px 0; } }
@@ -194,7 +195,7 @@
       <p class="cta-title">가격·재고·조건이 궁금하면 바로 연락 주세요</p>
       <div class="cta-buttons">
         <a class="cta-btn kakao" id="ctaKakao" href="https://pf.kakao.com/_XFExon" target="_blank" rel="noopener">💬 카톡으로 문의하기</a>
-        <a class="cta-btn phone" id="ctaPhone" href="tel:010-5638-0311">📞 전화 상담 (010-5638-0311)</a>
+        <a class="cta-btn phone" id="ctaPhone" href="tel:010-5638-0311">📞 전화 상담 <span class="cta-phone-num">(010-5638-0311)</span></a>
       </div>
     </div>
   </section>
