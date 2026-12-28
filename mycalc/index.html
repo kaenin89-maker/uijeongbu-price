@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1b36">
+<title>휴대폰 실제 월납부액 계산기</title>
+<meta name="description" content="출고가·지원금·요금제·할부 조건을 직접 입력해 구간별 월납부액과 전체 기간 총납부액을 계산해 보세요.">
+<meta property="og:title" content="휴대폰 실제 월납부액 계산기">
+<meta property="og:description" content="출고가·지원금·요금제·할부 조건을 직접 입력해 구간별 월납부액과 전체 기간 총납부액을 계산해 보세요.">
+<style>
+  :root {
+    --navy:#0b1b36; --navy2:#13264b; --ink:#0f172a; --muted:#475569; --faint:#94a3b8;
+    --line:#e2e8f0; --bg:#f1f5f9; --card:#ffffff; --accent:#2563eb; --accent-soft:#dbeafe;
+    --select:#6d28d9; --select-soft:#ede9fe; --ok:#047857;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 560px; margin: 0 auto; padding-bottom: 26px; }
+  header.top { background: linear-gradient(160deg, var(--navy) 0%, var(--navy2) 100%); color:#fff; padding: 22px 18px 20px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; background: rgba(56,189,248,.16); color:#7dd3fc;
+    border: 1px solid rgba(125,211,252,.35); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+  header.top h1 { margin: 12px 0 6px; font-size: 25px; letter-spacing: -0.02em; line-height: 1.25; }
+  header.top .sub { margin: 4px 0 0; font-size: 13px; color:#cbd5e1; word-break: keep-all; }
+  main { padding: 14px 12px 0; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .card-title { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:900; margin:0 0 12px; letter-spacing:-0.01em; }
+  .card-head .card-title { margin:0; }
+  .card-title .num { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%;
+    background:var(--navy); color:#fff; font-size:12px; font-weight:800; flex:0 0 auto; }
+  .mini-btn { border:1.5px solid #bfdbfe; background:#eff6ff; color:#1e3a8a; border-radius:999px; padding:7px 12px;
+    font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .mini-btn:active { transform: scale(.98); }
+  .field label, .field .label { display:block; font-size:12.5px; font-weight:800; color:var(--muted); }
+  .field.dim label { color:#94a3b8; }
+  .input-wrap { position:relative; margin-top:6px; }
+  .input-wrap input { width:100%; height:50px; padding:0 42px 0 13px; border:1.5px solid var(--line); border-radius:12px;
+    background:#fff; color:var(--ink); font-size:17px; font-weight:800; font-variant-numeric: tabular-nums; font-family:inherit;
+    outline:none; transition:.12s; }
+  .input-wrap input::placeholder { color:#94a3b8; font-weight:600; }
+  .input-wrap input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+  .input-wrap input:disabled { background:#f1f5f9; color:#94a3b8; -webkit-text-fill-color:#94a3b8; }
+  .input-wrap .unit { position:absolute; right:13px; top:50%; transform:translateY(-50%); font-size:13px; font-weight:700;
+    color:var(--muted); pointer-events:none; }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  input[type=number] { -moz-appearance:textfield; appearance:textfield; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .seg { display:grid; gap:8px; margin-top:6px; }
+  .seg.c2 { grid-template-columns: repeat(2, 1fr); }
+  .seg.c4 { grid-template-columns: repeat(4, 1fr); }
+  .seg button { border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:12px;
+    padding:11px 6px; font-size:15px; font-weight:800; cursor:pointer; transition:.12s; font-family:inherit; line-height:1.25; }
+  .seg button small { display:block; font-weight:600; font-size:11px; color:var(--faint); margin-top:2px; }
+  .seg button.active { border-color:var(--accent); background:var(--accent-soft); color:#1e3a8a; }
+  .seg button.active small { color:#3b82f6; }
+  .seg.c4 button { font-size:14px; padding:10px 4px; }
+  .hint { font-size:12.5px; color:var(--muted); margin:8px 0 0; word-break:keep-all; line-height:1.5; }
+  .inline-result { margin:10px 0 0; font-size:13px; color:var(--muted); font-weight:700; }
+  .inline-result b { color:var(--ink); font-size:15px; font-variant-numeric: tabular-nums; }
+  .hidden { display:none !important; }
+  .result-empty { padding:10px 4px 6px; text-align:center; color:var(--muted); font-size:14px; }
+  .result-empty b { color:var(--ink); }
+  .result-empty p { margin:0; }
+  .result-empty p + p { margin-top:4px; }
+  .lump-banner { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #fde68a;
+    background:#fffbeb; border-radius:12px; padding:11px 13px; margin-bottom:10px; }
+  .lump-label { font-size:13px; font-weight:800; color:#92400e; }
+  .lump-value { font-size:19px; font-weight:900; color:#92400e; font-variant-numeric: tabular-nums; }
+  .result-sub { font-size:13px; font-weight:800; color:var(--muted); margin:2px 0 8px; }
+  .seg-item { border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:#f8fafc; }
+  .seg-item + .seg-item { margin-top:8px; }
+  .seg-item:first-child { border-color:#bfdbfe; background:#eff6ff; }
+  .seg-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .seg-range { font-size:13px; font-weight:800; color:var(--navy); background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:3px 10px; }
+  .seg-months { font-size:11.5px; font-weight:700; color:var(--muted); }
+  .seg-amount { margin-top:8px; font-size:22px; font-weight:900; letter-spacing:-0.02em; color:var(--ink); font-variant-numeric: tabular-nums; }
+  .seg-break { margin-top:4px; font-size:12.5px; color:var(--muted); font-variant-numeric: tabular-nums; word-break:keep-all; line-height:1.5; }
+  .total-box { margin-top:14px; background:linear-gradient(160deg, var(--navy) 0%, var(--navy2) 100%); color:#fff;
+    border-radius:14px; padding:14px 15px; }
+  .total-label { font-size:12.5px; font-weight:700; color:#cbd5e1; }
+  .total-label span { color:#7dd3fc; }
+  .total-value { margin-top:4px; font-size:28px; font-weight:900; letter-spacing:-0.02em; font-variant-numeric: tabular-nums; }
+  dl.breakdown { margin:12px 0 0; display:flex; flex-direction:column; }
+  dl.breakdown > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:8px 2px;
+    border-bottom:1px dashed var(--line); font-size:14px; }
+  dl.breakdown > div:last-child { border-bottom:0; }
+  dl.breakdown dt { color:var(--muted); font-weight:700; }
+  dl.breakdown dd { margin:0; font-weight:800; font-variant-numeric: tabular-nums; text-align:right; }
+  .sim-note { margin:12px 0 0; padding:9px 11px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a;
+    color:#92400e; font-size:13px; font-weight:800; text-align:center; }
+  .basis { margin:14px 2px 0; font-size:12.5px; color:var(--muted); }
+  .basis summary { cursor:pointer; font-weight:800; color:var(--muted); padding:8px 4px; }
+  .basis ul { margin:6px 4px 0; padding-left:18px; line-height:1.65; word-break:keep-all; }
+  .basis li + li { margin-top:4px; }
+  .foot { padding:18px 16px 10px; text-align:center; font-size:12px; color:var(--muted); }
+  .foot .store { font-size:14px; font-weight:800; color:var(--ink); }
+  .foot-links { margin-top:9px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .foot-btn { display:inline-flex; align-items:center; justify-content:center; padding:9px 14px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:var(--muted); font-size:12.5px; font-weight:800;
+    text-decoration:none; }
+  .foot-btn.kakao { background:#FEE500; border-color:#FEE500; color:#191919; }
+  @media (max-width: 360px) {
+    .seg.c4 button { font-size:12.5px; padding:9px 2px; }
+    .grid2 { gap:8px; }
+    .input-wrap input { font-size:16px; padding-right:36px; }
+  }
+  @media (min-width: 600px) {
+    header.top { border-radius: 0 0 22px 22px; padding: 26px 24px; }
+    main { padding: 18px 16px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">고객 직접 입력형 계산기</span>
+    <h1>휴대폰 실제 월납부액 계산기</h1>
+    <p class="sub">출고가·지원금·요금제·할부 조건을 직접 입력하면 구간별 월납부액과 전체 기간 총납부액을 바로 계산해 드립니다.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="sec1Title">
+      <div class="card-head">
+        <h2 id="sec1Title" class="card-title"><span class="num">1</span>기기 가격과 지원금</h2>
+        <button type="button" id="loadExample" class="mini-btn">예시 불러오기</button>
+      </div>
+
+      <div class="field">
+        <label for="listPrice">출고가</label>
+        <div class="input-wrap">
+          <input id="listPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,200,000">
+          <span class="unit">원</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <span class="label" id="modeLabel">할인 방식</span>
+        <div class="seg c2" role="group" aria-labelledby="modeLabel">
+          <button type="button" class="mode-btn active" data-mode="public" aria-pressed="true">공시지원금</button>
+          <button type="button" class="mode-btn" data-mode="select" aria-pressed="false">선택약정<small>요금 25% 할인</small></button>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px;">
+        <div class="field" id="publicField">
+          <label for="publicSubsidy">공시지원금</label>
+          <div class="input-wrap">
+            <input id="publicSubsidy" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="storeSubsidy">매장지원금</label>
+          <div class="input-wrap">
+            <input id="storeSubsidy" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="subsidyHint">공시지원금은 공시지원금 선택 시, 매장지원금은 두 방식 모두 할부원금에서 차감됩니다.</p>
+      <p class="inline-result">기기 할부원금 <b id="previewPrincipal">-</b></p>
+    </section>
+
+    <section class="card" aria-labelledby="sec2Title">
+      <h2 id="sec2Title" class="card-title"><span class="num">2</span>할부 조건</h2>
+      <div class="field">
+        <span class="label" id="monthsLabel">할부 개월</span>
+        <div class="seg c4" role="group" aria-labelledby="monthsLabel">
+          <button type="button" class="months-btn" data-months="0" aria-pressed="false">일시불<small>0개월</small></button>
+          <button type="button" class="months-btn active" data-months="24" aria-pressed="true">24개월</button>
+          <button type="button" class="months-btn" data-months="36" aria-pressed="false">36개월</button>
+          <button type="button" class="months-btn" data-months="48" aria-pressed="false">48개월</button>
+        </div>
+      </div>
+
+      <div class="field" id="rateField" style="margin-top:12px;">
+        <label for="rate">할부이자 (연 %)</label>
+        <div class="input-wrap">
+          <input id="rate" type="number" inputmode="decimal" step="0.1" min="0" max="30" value="5.9" autocomplete="off">
+          <span class="unit">%</span>
+        </div>
+      </div>
+      <p class="hint" id="rateHint">통신 3사 단말기 분할상환수수료 연 5.9% 기준(원리금 균등상환). 조건에 따라 직접 수정하세요.</p>
+      <p class="inline-result" id="instPreview">-</p>
+    </section>
+
+    <section class="card" aria-labelledby="sec3Title">
+      <h2 id="sec3Title" class="card-title"><span class="num">3</span>요금제·부가서비스</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="initialPlan">초기 요금제 월정액</label>
+          <div class="input-wrap">
+            <input id="initialPlan" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 109,000">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="initialMonths">초기 요금제 유지</label>
+          <div class="input-wrap">
+            <input id="initialMonths" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="6">
+            <span class="unit">개월</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="afterPlan">변경 후 요금제 월정액</label>
+        <div class="input-wrap">
+          <input id="afterPlan" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 55,000">
+          <span class="unit">원</span>
+        </div>
+      </div>
+      <p class="hint">초기 요금제 유지 기간이 끝난 뒤부터 적용됩니다. 비워 두면 초기 요금제와 같은 금액으로 계산됩니다.</p>
+
+      <div class="grid2" style="margin-top:12px;">
+        <div class="field">
+          <label for="addonMonthly">부가서비스 월 합계</label>
+          <div class="input-wrap">
+            <input id="addonMonthly" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="addonMonths">부가서비스 유지</label>
+          <div class="input-wrap">
+            <input id="addonMonths" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0">
+            <span class="unit">개월</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">부가서비스가 없다면 0원·0개월로 두세요.</p>
+    </section>
+
+    <section class="card" id="resultCard" aria-labelledby="sec4Title">
+      <h2 id="sec4Title" class="card-title"><span class="num">4</span>계산 결과</h2>
+      <div id="resultEmpty" class="result-empty">
+        <p><b>출고가</b>를 입력하면 계산 결과가 표시됩니다.</p>
+        <p class="hint">빠르게 확인해 보려면 위의 <b>예시 불러오기</b> 버튼을 눌러 보세요.</p>
+      </div>
+      <div id="resultBody" class="hidden">
+        <div id="lumpBanner" class="lump-banner hidden">
+          <span class="lump-label">일시납 (1회)</span>
+          <span class="lump-value" id="lumpValue">0원</span>
+        </div>
+
+        <div class="result-sub">구간별 월납부액</div>
+        <div id="segments"></div>
+
+        <div class="total-box">
+          <div class="total-label">전체 기간 총납부액 <span id="totalPeriod"></span></div>
+          <div class="total-value" id="grandTotal">0원</div>
+        </div>
+
+        <dl class="breakdown">
+          <div><dt>할부원금</dt><dd id="vPrincipal">0원</dd></div>
+          <div><dt>월 할부금</dt><dd id="vMonthlyInst">0원</dd></div>
+          <div><dt>할부 총이자</dt><dd id="vInterest">0원</dd></div>
+          <div id="rowLump"><dt>일시납 금액</dt><dd id="vLump">0원</dd></div>
+        </dl>
+
+        <p class="sim-note">입력한 조건 기준 시뮬레이션입니다.</p>
+        <p class="hint">실제 청구 금액은 유심비, 부가세, 통신사 할인 반영 시점, 결합·약정 조건 등에 따라 달라질 수 있습니다.</p>
+      </div>
+    </section>
+
+    <details class="basis">
+      <summary>계산 기준 보기</summary>
+      <ul>
+        <li>할부원금 = 출고가 − 공시지원금(공시지원금 선택 시) − 매장지원금 (0원 미만은 0원)</li>
+        <li>월 할부금 = 할부원금 × 월이율 × (1 + 월이율)<sup>개월</sup> ÷ ((1 + 월이율)<sup>개월</sup> − 1) · 월이율 = 연이율 ÷ 12 ÷ 100, 원 단위 반올림 (원리금 균등상환)</li>
+        <li>일시불(0개월)은 할부원금을 한 번에 납부하고 월 할부금은 0원입니다. (할부이자 0%)</li>
+        <li>선택약정 25% 할인은 요금제 월정액의 75%를 적용합니다. (원 단위 반올림)</li>
+        <li>전체 기간은 할부 개월을 기준으로 하며(일시불은 24개월 기준), 초기 요금제 유지 기간·부가서비스 유지 기간이 더 길면 그 기간까지 포함합니다.</li>
+        <li>할부 총이자 = 월 할부금 × 할부 개월 − 할부원금</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer class="foot">
+    <div class="store">옆커폰 의정부금오점</div>
+    <div class="foot-links">
+      <a class="foot-btn kakao" href="https://pf.kakao.com/_XFExon" target="_blank" rel="noopener">카카오톡 문의</a>
+      <a class="foot-btn" href="https://ictmarket.or.kr:8443/precon/pop_CertIcon.do?PRECON_REQ_ID=PRE0000198205&YN=1" target="_blank" rel="noopener">사전승낙서</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var modeButtons = Array.prototype.slice.call(document.querySelectorAll(".mode-btn"));
+  var monthsButtons = Array.prototype.slice.call(document.querySelectorAll(".months-btn"));
+
+  var state = { mode: "public", months: 24, savedPublic: "", savedRate: "5.9" };
+
+  function rawDigits(el) { return el.value.replace(/[^\d]/g, ""); }
+
+  function numOr(el, fallback) {
+    var d = rawDigits(el);
+    if (d === "") return fallback;
+    var n = parseInt(d, 10);
+    return isFinite(n) ? n : fallback;
+  }
+
+  function clampInt(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function fmt(n) { return Math.round(n).toLocaleString("ko-KR"); }
+  function won(n) { return fmt(n) + "원"; }
+
+  function parseRate() {
+    var v = String($("rate").value).trim();
+    if (v === "") return 0;
+    var n = parseFloat(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(n, 30);
+  }
+
+  // 원리금 균등상환 월 할부금 (원 단위 반올림)
+  function annuity(P, annualRatePct, n) {
+    if (n <= 0 || P <= 0) return 0;
+    var m = annualRatePct / 12 / 100;
+    if (m <= 0) return Math.round(P / n);
+    var f = Math.pow(1 + m, n);
+    return Math.round((P * m * f) / (f - 1));
+  }
+
+  function formatWonInput(el) {
+    var raw = rawDigits(el).replace(/^0+(?=\d)/, "").slice(0, 11);
+    if (raw === "") { el.value = ""; return; }
+    el.value = parseInt(raw, 10).toLocaleString("ko-KR");
+  }
+
+  function updateModeUI() {
+    var pub = $("publicSubsidy");
+    modeButtons.forEach(function (b) {
+      var on = b.getAttribute("data-mode") === state.mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (state.mode === "select") {
+      pub.value = "0";
+      pub.disabled = true;
+      $("publicField").classList.add("dim");
+    } else {
+      pub.disabled = false;
+      pub.value = state.savedPublic || "";
+      $("publicField").classList.remove("dim");
+    }
+  }
+
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    if (state.mode === "public") state.savedPublic = $("publicSubsidy").value;
+    state.mode = mode;
+    updateModeUI();
+  }
+
+  function updateMonthsUI() {
+    monthsButtons.forEach(function (b) {
+      var on = parseInt(b.getAttribute("data-months"), 10) === state.months;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function setMonths(m) {
+    if (m === state.months) return;
+    var rate = $("rate");
+    if (state.months > 0 && m === 0) {
+      state.savedRate = rate.value;
+      rate.value = "0";
+    } else if (state.months === 0 && m > 0) {
+      rate.value = state.savedRate || "5.9";
+    }
+    state.months = m;
+    updateMonthsUI();
+  }
+
+  function recalc() {
+    var pub = $("publicSubsidy");
+
+    // 할부이자 필드 상태
+    if (state.months === 0) {
+      $("rate").disabled = true;
+      $("rateField").classList.add("dim");
+      $("rateHint").textContent = "일시불(0개월)은 할부이자가 0%로 적용됩니다.";
+    } else {
+      $("rate").disabled = false;
+      $("rateField").classList.remove("dim");
+      $("rateHint").textContent = "통신 3사 단말기 분할상환수수료 연 5.9% 기준(원리금 균등상환). 조건에 따라 직접 수정하세요.";
+    }
+
+    // 할인 방식별 공시지원금 상태
+    if (state.mode === "select") {
+      pub.disabled = true;
+      pub.value = "0";
+      $("publicField").classList.add("dim");
+      $("subsidyHint").textContent = "선택약정에서는 공시지원금이 0원 처리되며, 매장지원금은 할부원금에서 차감됩니다.";
+    } else {
+      pub.disabled = false;
+      $("publicField").classList.remove("dim");
+      $("subsidyHint").textContent = "공시지원금은 공시지원금 선택 시, 매장지원금은 두 방식 모두 할부원금에서 차감됩니다.";
+    }
+
+    var listRaw = rawDigits($("listPrice"));
+    if (listRaw === "") {
+      $("resultEmpty").classList.remove("hidden");
+      $("resultBody").classList.add("hidden");
+      $("previewPrincipal").textContent = "-";
+      $("instPreview").textContent = "-";
+      return;
+    }
+
+    var list = parseInt(listRaw, 10) || 0;
+    var pubAmt = state.mode === "public" ? numOr(pub, 0) : 0;
+    var storeAmt = numOr($("storeSubsidy"), 0);
+    var principal = Math.max(0, list - pubAmt - storeAmt);
+
+    var months = state.months;
+    var rate = months > 0 ? parseRate() : 0;
+    var monthlyInst = months > 0 ? annuity(principal, rate, months) : 0;
+    var lump = months === 0 ? principal : 0;
+    var totalInterest = months > 0 ? monthlyInst * months - principal : 0;
+
+    var initialPlan = numOr($("initialPlan"), 0);
+    var afterPlanRaw = rawDigits($("afterPlan"));
+    var afterPlan = afterPlanRaw === "" ? initialPlan : (parseInt(afterPlanRaw, 10) || 0);
+    var initialMonths = clampInt(numOr($("initialMonths"), 0), 0, 120);
+    var addonMonthly = numOr($("addonMonthly"), 0);
+    var addonMonths = clampInt(numOr($("addonMonths"), 0), 0, 120);
+
+    var totalMonths = Math.max(months > 0 ? months : 24, initialMonths, addonMonths, 1);
+    var discount = state.mode === "select" ? 0.75 : 1;
+
+    var segs = [];
+    for (var i = 1; i <= totalMonths; i++) {
+      var planBase = i <= initialMonths ? initialPlan : afterPlan;
+      var planPay = Math.round(planBase * discount);
+      var addonPay = i <= addonMonths ? addonMonthly : 0;
+      var instPay = i <= months ? monthlyInst : 0;
+      var monthTotal = planPay + addonPay + instPay;
+      var last = segs[segs.length - 1];
+      if (last && last.plan === planPay && last.addon === addonPay && last.inst === instPay) {
+        last.end = i;
+        last.months += 1;
+        last.total = monthTotal;
+      } else {
+        segs.push({ start: i, end: i, months: 1, plan: planPay, addon: addonPay, inst: instPay, total: monthTotal });
+      }
+    }
+
+    var segHtml = "";
+    var monthlySum = 0;
+    segs.forEach(function (s) {
+      var range = s.start === s.end ? (s.start + "개월") : (s.start + "~" + s.end + "개월");
+      segHtml += '<div class="seg-item">'
+        + '<div class="seg-head"><span class="seg-range">' + range + '</span><span class="seg-months">' + s.months + '개월</span></div>'
+        + '<div class="seg-amount">월 ' + won(s.total) + '</div>'
+        + '<div class="seg-break">통신요금 ' + won(s.plan) + ' + 부가서비스 ' + won(s.addon) + ' + 할부금 ' + won(s.inst) + '</div>'
+        + '</div>';
+      monthlySum += s.total * s.months;
+    });
+    var grandTotal = lump + monthlySum;
+
+    $("previewPrincipal").textContent = won(principal);
+    if (months === 0) {
+      $("instPreview").textContent = "일시납 " + won(principal) + " (할부이자 0원)";
+    } else {
+      $("instPreview").textContent = "월 할부금 " + won(monthlyInst) + " · 할부 총이자 " + won(totalInterest);
+    }
+
+    $("segments").innerHTML = segHtml;
+    $("totalPeriod").textContent = "총 " + totalMonths + "개월";
+    $("grandTotal").textContent = won(grandTotal);
+    $("vPrincipal").textContent = won(principal);
+    $("vMonthlyInst").textContent = months > 0 ? (won(monthlyInst) + " × " + months + "개월") : "0원 (일시납)";
+    $("vInterest").textContent = won(totalInterest);
+
+    if (months === 0) {
+      $("lumpBanner").classList.remove("hidden");
+      $("lumpValue").textContent = won(lump);
+      $("rowLump").classList.remove("hidden");
+      $("vLump").textContent = won(lump);
+    } else {
+      $("lumpBanner").classList.add("hidden");
+      $("rowLump").classList.add("hidden");
+    }
+
+    $("resultEmpty").classList.add("hidden");
+    $("resultBody").classList.remove("hidden");
+  }
+
+  // ---- 이벤트 ----
+  ["listPrice", "publicSubsidy", "storeSubsidy", "initialPlan", "afterPlan", "addonMonthly"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      formatWonInput(this);
+      recalc();
+    });
+  });
+
+  ["initialMonths", "addonMonths"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      this.value = rawDigits(this).replace(/^0+(?=\d)/, "").slice(0, 3);
+      recalc();
+    });
+  });
+
+  $("rate").addEventListener("input", recalc);
+
+  modeButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setMode(btn.getAttribute("data-mode"));
+      recalc();
+    });
+  });
+
+  monthsButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setMonths(parseInt(btn.getAttribute("data-months"), 10));
+      recalc();
+    });
+  });
+
+  $("loadExample").addEventListener("click", function () {
+    setMode("public");
+    $("listPrice").value = "1,200,000";
+    state.savedPublic = "300,000";
+    $("publicSubsidy").value = "300,000";
+    $("storeSubsidy").value = "150,000";
+    setMonths(24);
+    $("rate").value = "5.9";
+    state.savedRate = "5.9";
+    $("initialPlan").value = "109,000";
+    $("initialMonths").value = "6";
+    $("afterPlan").value = "55,000";
+    $("addonMonthly").value = "11,000";
+    $("addonMonths").value = "4";
+    recalc();
+  });
+
+  // ---- 초기화 ----
+  updateModeUI();
+  updateMonthsUI();
+  recalc();
+})();
+</script>
+</body>
+</html>
